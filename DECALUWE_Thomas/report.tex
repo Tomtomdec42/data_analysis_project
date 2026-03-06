@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper, left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{soul}
+\usepackage{enumitem}
+\usepackage{amsthm}
+\usepackage{float}
+\usepackage{hyperref}
+
+
+\title{An analysis of an Automobile dataset}
+\author{Thomas DECALUWE}
+\date{Current date : \today}
+
+\begin{document}
+\maketitle
+
+
+\tableofcontents
+\newpage
+
+\section{Dataset description}
+\subsection{Structure of the dataset}
+
+The dataset we are going to analyse in this report is composed of 392 cars from 3 differents locations : USA, Europe and Japan. 
+This first attributes : the origin coutry, is an integer between 0 and 2. 
+For each car, 8 others attributes are provided and gives information about the car : 
+We have miles per gallon, the number of cylinders, the displacement, the horsepower, the weight (in lbs), the acceleration and the year of the model. 
+Besides these numerical informations (there are floats), we have, as well, the car's name, which is a string. 
+
+\subsection{Attributes, ranges and means}
+
+\begin{table}[H]
+\centering
+\resizebox{\linewidth}{!}{
+\begin{tabular}{|c|c|c|c|c|c|c|c|}\hline
+  & miles per gallon & cylinders & displacement & horsepower & weight (lbs) & acceleration & model year \\\hline
+  mean & 23.445918 & 5.471939 & 194.411990 & 104.469388 & 2977.584184 & 15.541327 & 75.979592 \\\hline
+  std & 7.805007 & 1.705783 & 104.644004 & 38.491160 & 849.402560 & 2.758864 & 3.683737 \\\hline
+  min & 9.000000 & 3.000000 & 68.000000 & 46.000000 & 1613.000000 & 8.000000 & 70.000000 \\\hline
+  max & 46.600000 & 8.000000 & 455.000000 & 230.000000 & 5140.000000 & 24.800000 & 82.000000 \\\hline
+\end{tabular}
+}
+\caption{description of the attributes, their ranges and mean}
+\end{table}
+
+
+According to this table, we see that some attributes have a low range of values, like the number of cylinders, which is also always an integer, 
+as well as the acceleration, which is the time required to go from 0 miles per hour to 60.
+
+Furthermore, this dataset covers model years 1970 through 1982.
+The others attributes have a high range value and sometimes the value can be a decimal number.
+
+
+
+\section{Dataset analysis}
+
+\subsection{Correlation between attributes}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{corr_mat.png}
+    \caption{Heatmap visualising the correlations between attributes}
+
+\end{figure}
+
+
+In this heatmap, we see some corrolations that can be deduced with a mecanically point of view.
+
+Firstly, the attributes number of cylinders, displacement, horsepower and weight, that are relly corrolated to each other.
+We can find the reason by looking at what these attributes represent.
+If there is more cylinders in the car's engine, the size of engine and its weight increases, respectivelly known as the displacement and weight. 
+Furthermore, if there is more cylinders, the power of the car (horsepower) increases too.
+These increases leads to a high corrolation between these attributes.
+We can also notice that the more powerful the car is, the better acceleration it can get, resulting of high corrolation of 0.69 with the horsepower.
+
+Moreover, if the car is heavier, it takes more energy (then fuel) to move it, and if it is more powerful, it consumes more fuel.
+Thus, the consumption increases, so the miles per gallon decreases, resulting of a high negatively corrolation with this attribute, represented in black in the heatmap (between -0.78 and -0.83).
+
+The lowest corrolation is bewteen the origin country and the model year. Indeed, the first attribute is a number indexing the country, and the value in its own, mean almost nothing. So the corrolation can not be high.
+
+Finally, to analyse the corrolation between the origin country and most of the other attribute, we need an other graphics, as this attribute is an index and represent nothing.
+
+We can use a pair plot with setting the hue to the origin country.
+
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{pairplot_hue.png}
+    \caption{Pairplot visualising the correlations between attributes}
+\end{figure}
+
+
+The first thing we see is by looking at the density kernels on the diagonal, that European and Japan car are clustered together, 
+while American cars are more spread but most of them are differents than the 2 other region in term of attribute. 
+
+In general, American cars are heavier, have more cylinders thus a higher displacement and more horsepower than European and Japan one.
+However they have more or less the same acceleration. Indeed, the American car's horsepower compensate for the high weight, allowing them to have a good acceleration, even if there are harder to move. 
+Whereas European and Japan cars have less power but are lighter, so easier to move. From the correlation that we learn with the heatmap, we can deduce that American cars consumes more fuel than European and Japan one. 
+The leftmost kernel density on the diagonal confirms that, by showing that most of American cars have a low value for miles per gallon of fuel.
+
+
+On this pairplot, are also shown the high positive corrolations we see before between displacement, horsepower and weight. When one attribute increases, the other one too. 
+On the other side we also see the high negative corrolation between miles per gallon and displacement, weight and horsepower.
+
+
+\subsection{Normal distributions}
+By looking at the pairplot with no hue in annexes, we see that curve for the kernel density for acceleration looks like a normal distribution.
+Using a qq plot, we can see that the dots are close to the line, which means that this attribute likely follow a normal distribution, even though it derivate a little for the high values.
+
+Others attributes does not look like a normal distributions, and by running a shapiro test on these caracteristics, the p\_values is low enough (lower that 0.1\%) to reject the hypothesis of a normal distribution.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{qqplot.png}
+    \caption{QQplot visualising the normality of the acceleration variable}
+\end{figure}
+
+
+
+\subsection{Principal Component Analysis}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|c|c|}\hline
+  component & variance explained (\%) & cumulative variance \\\hline
+  1 & 0.67198404 & 0.67198404 \\\hline
+  2 & 0.11795791 & 0,78994195 \\\hline
+  3 & 0.10145546 & 0,89139741 \\\hline
+  4 & 0.06076949 & 0,9521669  \\\hline
+  5 & 0.02285332 & 0,97502022 \\\hline
+
+\end{tabular}
+
+\caption{Principal components and their explained variance}
+
+\end{table}
+
+Visualising the cars is really difficult with this number of attribute. So we choose to do a PCA and choose to compute the five first components and their explained variance.
+As we can see on the table above, there is one main component and 2 minor ones. For visualising in 2D, we choose to take the first 2 components. 
+By plotting the rescaled data with respected to a specific attribute set to be the hue with scatterplot, we can compare how the principals components behave like, and trying to get the cluster we found more representative.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{pca_scatterplot.png}
+    \caption{Scatterplot visualising the data rescaled in 2D with a certain coloring}
+
+
+\end{figure}
+
+
+On the plot below, we see 3 clusters, which seems to represent more or less the number of cylinders. 
+As weight, displacement and horsepower are highly corrolated to each other, the coloring is almost the same, and it is inverted on the X axis for acceleration and miles per gallon due to the negative corrolation.
+For the Y axis, which is the second component, we can see it more are less corresponds to the model year, but it is less obvious, as this component explained less variance than the first one.
+
+This shows that some attributes are redundand like horsepower, weight\_lbs ans displacement, but also cylinders and only 1 or 2 can be keept without loosing to much information.
+
+
+\subsection{Prediction with linear regression}
+
+\subsubsection{Prediction for the 2 highly corrolated feature}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{weight_lbs_displacement.png}
+    \caption{Plot showing the prediction model with the points}
+\end{figure}
+
+As we see on the heatmap, some attributes are higly corrolated and can probably be removed. 
+In the case of weight and displacement, we try to predict the latter with the former. 
+We run a linear regression and plot the results .
+
+We see that some point are still far from the line but the score is 0.87. There is still a margin of error but in general we can highly predict the displacement with the weight
+
+\subsubsection{Miles per gallon prediction with some attributes}
+
+The main topic of this analysis is about fuel consumption, or miles per gallon. So we try to learn a linerar regression to predict it using different configuration of attrbutes. 
+The score is the mean over 1000 model trained on a different random state each time.
+In the table, "all" means all the attributes except miles per gallon and the car's name 
+\begin{table}[H]
+\centering
+\resizebox{\linewidth}{!}{
+\begin{tabular}{|c|c|}\hline
+  attributes & score \\\hline
+  all & 0.8089681647364709 \\\hline 
+  weight\_lbs & 0.6833637330122126 \\\hline
+  weight\_lbs model\_year origin\_country & 0.8109296795531179 \\\hline
+  weight\_lbs model\_year origin\_country cylinders & 0.805940639948342 \\\hline
+  weight\_lbs model\_year origin\_country cylinders displacement & 0.8085585742038952 \\\hline
+  weight\_lbs model\_year origin\_country cylinders displacement horsepower & 0.8112119734041697 \\\hline
+
+\end{tabular}
+}
+\caption{Score for the prediction of miles per gallon with specific attributes}
+
+\end{table}
+
+From this table we deduce that using only the weight is not sufficient to have a good model. However, adding corollated attributes like displacement horsepower does not help because it does not add much information.
+The best compromise we found is keeping weight, model year and origin country with a score of 0.81.
+This score is high but not enough to capture all the variability in the consumption, and we probably need more data of more influent factors that are captured by this model. 
+However, with this size and this noise it is still a good model.
+
+
+
+
+
+\section{Fuel efficiency standard}
+
+\subsection{Analysis of the cars that meet the standard}
+By 1982, the US Corporate Average Fuel Economy (CAFE) mandate that passenger cars reach at least an average fuel of 24 mpg. With the database we have, we compute the car that respect this criterion.
+Then we generate graphics to compare the car that achieve this standard (in orange in the pairplot) and the ones which do not (in blue).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{pairplot_standard.png}
+    \caption{Pairplot showing the cars which achieve the standard with their attributes}
+\end{figure}
+
+On this pairplot we are able compare the car which pass or not.
+Firstly, we compute the number of remaining cars that respect the criterion for each country of origin. We see with the table below, that this standard got rid of most of the American cars. 
+This is confirmed firstly by the first density kernel about miles per gallon on the first pairplot (Figure 2), where the leftmost high peak beeing the American cars, 
+and also by the last density kernel about origin country on the pairplot above, where the density of American car in blue is high.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}\hline
+  country of origin & before & after \\\hline
+  USA & 245 & 63 \\\hline
+  Europe & 79 & 51 \\\hline
+  Japan & 68 & 67 \\\hline
+
+\end{tabular}
+
+\caption{Number of cars before applying the threshold and after}
+
+\end{table}
+
+We previously saw the reason for this. Indeed, the miles per gallon attribute is highly negatively corrolated with cylinders, displacement, horsepower and weight. That means when the car respect the criterion ($mpg \ge 24$), it would have a low value for these four attributes.
+This is exactly what happen on the density kernel in the diagonal. The orange peak is for the low values in the x axis.
+
+The fact interesting in this pairplot is looking at the model\_year attribute. The density kernel shows us that over the years, the number of cars that repects the standard gets higher, while the number car which does not decreases. 
+This shows that countries try more and more to make passengers car that achieve 24mpg.
+To be more precise, we plot the density of the car that meet this threshold over the years for each country of origin. This tells us that origin\_country 2, so the European Union, start more quickly to make a lot if this kind of cars, while the USA start later. Japan is between both, however, according to the table 4, it is the country that make the less amount of cars that are below the threshold.
+
+
+\subsection{Car standard classification}
+
+In the pevious section, we selected the cars based on the threshold for mpg. But how accurante would it be to classify them without using the mpg? 
+To answer that we train a logistic regression using differents attributes for the training set and computing the accuracy. We apply the mean of these accuracies over 100 runs with a different random state.
+The results are in the table below. "All" means every attribute except miles per gallon and car's name.
+
+
+\begin{table}[H]
+\centering
+\resizebox{\linewidth}{!}{
+\begin{tabular}{|c|c|}\hline
+  attributes & accuracy \\\hline
+  all & 0.8794999999999998 \\\hline
+  horsepower,weight\_lbs,model\_year & 0.8785 \\\hline
+  horsepower,model\_year & 0.8384999999999999 \\\hline
+  cylinders,displacement,horsepower,weight\_lbs,acceleration,model\_year & 0.8769999999999999 \\\hline
+  cylinders,displacement,horsepower,weight\_lbs,acceleration & 0.8640000000000001 \\\hline
+  horsepower,weight\_lbs,horsepower,acceleration & 0.85075 \\\hline
+  horsepower,weight\_lbs & 0.85375 \\\hline
+
+\end{tabular}
+}
+\caption{Accuracies of the classification with differents attributes}
+\end{table}
+
+By using all of the features (except mpg and car's name), we get the highest score of 0.879, 
+but we can remove features without sacrificing to mush information, especially by removing cylinders, displacement, which are highly corrolated with horsepower, and origin country.
+Removing other features can lead to a less accurate model.
+
+
+\section{Conclusion}
+
+This analysis highlight the strong influence of engine size, vehicule weight, horsepower and the number of cylinders, on fuel efficiency. American cars stand out as heavier and more fuel consuming, 
+while European and Japanese one achieve higher mpg values. 
+The PCA reflects the fact that most of the variance is driven by the attributes related to the engine, and the results from the predictions shows us that some of these attributes can be removed. 
+Even though we can predict with a high accuracy, the mpg values or the classification for the standard threshold, adding some data or other parameter like the type of fuel or the wind resistance might provide some new information and increase the accuracies.
+The study of the fuel efficiency standard allows us to understands that Europe and Japan tried sonner to make cars achieving the standars that the USA. 
+
+\section{Annexes}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{pairplot_no_hue.png}
+    \caption{Pairplot visualising the correlations between attributes without coloring the points with a hue}
+\end{figure}
+
+
+
+\end{document}
+
+
